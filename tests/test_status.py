@@ -52,6 +52,8 @@ class TestRows(unittest.TestCase):
         failed = sc.celestrak_check(lambda: {"status": "network_error", "detail": "HTTPSConnectionPool(host=...)",
                                              "at": "2026-11-20T06:31:45"}).run()
         self.assertEqual((failed["state"], failed["summary"]), (sc.DEGRADED, "Could not reach CelesTrak"))
+        busy = sc.celestrak_check(lambda: {"status": "http_error", "http_status": 503, "at": "2026-11-25T14:45:44"}).run()
+        self.assertEqual(busy["summary"], "CelesTrak was busy or down")
         self.assertNotIn("HTTPSConnectionPool", str(failed))
 
     def test_signin_and_assistant(self):

@@ -244,6 +244,7 @@ def pc_foster(miss2: np.ndarray, cov2: np.ndarray, hbr: float) -> float:
 
 
 _GL_X, _GL_W = np.polynomial.legendre.leggauss(32)
+PC_CHUNK = 50_000             # rows per batch in collision_probability (bounds peak memory; results unchanged)
 
 
 def _pc_foster_gl(miss2: np.ndarray, cov2: np.ndarray, hbr: np.ndarray) -> np.ndarray:
@@ -277,7 +278,11 @@ def collision_probability(miss2: np.ndarray, cov2: np.ndarray, hbr: np.ndarray):
                     np.stack([-cov2[:, 1, 0], cov2[:, 0, 0]], -1)], 1) / det[:, None, None]
     maha2 = np.einsum('mi,mij,mj->m', miss2, inv, miss2)
     eig = np.linalg.eigvalsh(cov2)
-    pc = _pc_foster_gl(miss2, cov2, hbr)
+    # In batches: each row is independent, so the result is the same, but the 32-node arrays for ~800k rows at once
+    # took a full-catalog 1-day search to ~1.2 GB peak (measured 2026-11-30), more than the 1 GB host has; 546 MB batched.
+    pc = np.empty(len(hbr))
+    for s in range(0, len(hbr), PC_CHUNK):
+        pc[s:s + PC_CHUNK] = _pc_foster_gl(miss2[s:s + PC_CHUNK], cov2[s:s + PC_CHUNK], hbr[s:s + PC_CHUNK])
     # Radius not small against the uncertainty: the fixed rule is not enough, use adaptive quadrature
     for m in np.flatnonzero(hbr > 0.1 * np.sqrt(eig[:, 0])):
         pc[m] = pc_foster(miss2[m], cov2[m], float(hbr[m]))

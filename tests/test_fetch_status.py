@@ -43,6 +43,12 @@ class FetchStatusTests(unittest.TestCase):
     def test_500_is_http_error(self):
         self.assertEqual(self.check(_response(500)).status, "http_error")
 
+    def test_503_says_busy_or_down_and_to_wait(self):
+        r = self.check(_response(503))
+        self.assertEqual((r.status, r.http_status), ("http_error", 503))
+        self.assertIn("busy or down", r.detail)
+        self.assertIn("15 minutes", r.detail)
+
     def test_network_failure(self):
         result = self.check(error=requests.ConnectionError("down"))
         self.assertEqual((result.status, result.http_status), ("network_error", None))

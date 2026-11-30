@@ -12,6 +12,16 @@ export interface BuildNote {
 
 export const BUILDS: readonly BuildNote[] = [
   {
+    build: 1011,
+    date: '2026-12-01',
+    title: 'Searches that finish on the hosted site',
+    changes: [
+      'A conjunction search over the whole catalog now needs about half the memory it did, so it no longer runs out of room on the hosted server.',
+      'Only one search runs at a time. Starting a second one while the first is running says so, instead of slowing both down.',
+      "When CelesTrak is busy or down, ORCA says so in those words, keeps the data it has, and waits before trying again, as CelesTrak's rules ask.",
+    ],
+  },
+  {
     build: 1010,
     date: '2026-11-30',
     title: 'A public status page',

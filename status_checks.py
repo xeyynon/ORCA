@@ -102,7 +102,9 @@ def celestrak_check(last_fetch: Callable[[], Optional[Dict[str, Any]]]) -> Check
         if status == "ok":
             return row("celestrak", name, purpose, UP, "Worked", None, at)
         # A failed refresh leaves the stored catalog in place, so ORCA keeps working on older data: degraded, not down.
-        return row("celestrak", name, purpose, DEGRADED, FETCH_WORDS.get(status, "Did not work"),
+        # A 5xx means CelesTrak itself was overloaded or down, not that it refused ORCA.
+        words = "CelesTrak was busy or down" if (f.get("http_status") or 0) >= 500 else FETCH_WORDS.get(status, "Did not work")
+        return row("celestrak", name, purpose, DEGRADED, words,
                    "The stored data is still used", at)
     return Check("celestrak", name, purpose, run)
 

@@ -67,7 +67,8 @@ test('freshness says one figure: the median as the page shows it (days(): one de
 test('the last fetch outcome is said in words', () => {
   assert.deepEqual(fetchSummary(null), { tone: 'warn', text: 'No download recorded yet' })
   assert.equal(fetchSummary({ status: 'ok', http_status: 200, detail: '', at: '' }).text, 'Successful')
-  assert.equal(fetchSummary({ status: 'http_error', http_status: 503, detail: 'x', at: '' }).text, 'Failed (HTTP 503)')
+  assert.deepEqual(fetchSummary({ status: 'http_error', http_status: 503, detail: 'x', at: '' }), { tone: 'warn', text: 'CelesTrak was busy or down (HTTP 503)' })
+  assert.equal(fetchSummary({ status: 'http_error', http_status: 418, detail: 'x', at: '' }).text, 'Failed (HTTP 418)')
   assert.equal(fetchSummary({ status: 'rate_limited', http_status: 403, detail: 'x', at: '' }).tone, 'warn')
 })
 

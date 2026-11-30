@@ -271,6 +271,11 @@ class CelestrackClient:
         if code == 404:
             print(f"[ERROR] Celestrak group not found: {group}")
             return FetchResult([], "not_found", code, f"Celestrak has no group named '{group}' (HTTP 404).")
+        if code >= 500:
+            # CelesTrak's usage policy: a 500 or 503 means its servers are under heavy load, and every request must stop
+            # for at least 15 minutes. Not a refusal: the stored catalog stays in use.
+            print(f"[ERROR] Celestrak busy or down: HTTP {code}, Retry-After={response.headers.get('Retry-After')}")
+            return FetchResult([], "http_error", code, f"CelesTrak is busy or down (HTTP {code}). ORCA keeps the stored data; try again in at least 15 minutes.")
         if not response.ok:
             print(f"[ERROR] Celestrak returned HTTP {code}")
             return FetchResult([], "http_error", code, f"Celestrak returned HTTP {code}.")
