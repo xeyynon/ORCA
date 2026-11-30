@@ -1,0 +1,20 @@
+/* Colour on the stretches only. Measured on --bg-card (dark / light): ok 8.90 / 3.54, warn 10.25 / 3.38, bad 6.19 / 4.54,
+   faint for the dashed "not set up" stretch 3.15 / 3.31; all at least 3:1 for graphics. An absent part is dashed, never
+   left blank, or it would read as a gap in the track. */
+.status-signal { display: flex; align-items: center; gap: var(--gap-4); width: 100%; }
+.status-signal__count {
+  display: flex; flex-direction: column; align-items: flex-start; flex: none; min-width: 3ch;
+  font-size: var(--text-lg); font-weight: 700; line-height: 1.1; color: var(--text-primary); font-variant-numeric: tabular-nums;
+}
+.status-signal__unit { font-size: var(--text-sm); font-weight: 400; color: var(--text-secondary); }
+.status-signal__track { flex: 1 1 0; width: 0; min-width: 0; height: 40px; overflow: visible; }
+.status-signal__stretch { fill: none; stroke-width: 5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: butt; }
+.status-signal__stretch--up { stroke: var(--ok); }
+.status-signal__stretch--degraded { stroke: var(--warn); }
+.status-signal__stretch--down { stroke: var(--bad); }
+.status-signal__stretch--not_set_up, .status-signal__stretch--unknown { stroke: var(--text-faint); stroke-dasharray: 7 5; }
+
+/* High contrast: keep the stretch colours (they carry the summary); the count is HTML and already follows the system. */
+@media (forced-colors: active) {
+  .status-signal__track { forced-color-adjust: none; }
+}

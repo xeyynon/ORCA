@@ -1,0 +1,23 @@
+/* Name and purpose on the left, state and fact on the right; they stack on a narrow screen. No line under every row:
+   spacing separates them. */
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap-1) var(--gap-4);
+  padding: var(--gap-3) var(--gap-4);
+}
+.status-row__what { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 220px; }
+.status-row__name { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.status-row__purpose { font-size: var(--text-sm); color: var(--text-tertiary); }
+.status-row__state { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: 0 1 auto; text-align: right; }
+.status-row__summary { display: inline-flex; align-items: center; gap: var(--gap-2); font-size: var(--text-md); color: var(--text-secondary); }
+.status-row__summary--down { color: var(--bad-ink); font-weight: 600; }
+.status-row__summary--degraded { color: var(--warn-ink); font-weight: 600; }
+.status-row__summary--not_set_up, .status-row__summary--unknown { color: var(--text-tertiary); }
+.status-row__fact { font-size: var(--text-sm); color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 560px) {
+  .status-row__state { align-items: flex-start; text-align: left; flex-basis: 100%; }
+}

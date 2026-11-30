@@ -146,7 +146,7 @@ class GuardTests(AuthTestCase):
         self.assertEqual(self.status_of(fake_request("/api/tles")), 503)
 
     def test_public_paths_stay_open_even_when_unconfigured(self):
-        for path in ("/", "/health", "/api/auth/login", "/api/auth/status"):
+        for path in ("/", "/health", "/api/auth/login", "/api/auth/status", "/api/status"):
             self.assertEqual(self.status_of(fake_request(path)), 200, path)
 
     def test_protected_routes_need_a_valid_bearer_token(self):

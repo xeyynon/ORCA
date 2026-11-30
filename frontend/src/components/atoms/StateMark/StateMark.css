@@ -1,0 +1,5 @@
+/* Colour follows the state's ink token; the shape carries the meaning on its own (no colour needed to tell them apart). */
+.state-mark { flex: none; display: block; }
+.state-mark--down { color: var(--bad-ink); }
+.state-mark--degraded { color: var(--warn-ink); }
+.state-mark--not_set_up, .state-mark--unknown { color: var(--text-tertiary); }

@@ -4,7 +4,11 @@ import { autoReloadOnce, browserSessionStorage, isChunkLoadError } from '@/lib/c
 import { Button } from '../../atoms/Button/Button'
 import { EmptyState } from '../../molecules/EmptyState/EmptyState'
 
-type Props = { children: ReactNode }
+type Props = {
+  children: ReactNode
+  /** Called once when something inside fails, such as removing a splash that would hide the message. */
+  onError?: () => void
+}
 type State = { failed: boolean }
 
 /**
@@ -18,6 +22,7 @@ export class ChunkErrorBoundary extends Component<Props, State> {
   static getDerivedStateFromError(): State { return { failed: true } }
 
   componentDidCatch(error: unknown) {
+    this.props.onError?.()
     if (isChunkLoadError(error)) autoReloadOnce(browserSessionStorage(), Date.now(), () => window.location.reload())
   }
 

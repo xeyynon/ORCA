@@ -1,0 +1,96 @@
+/* Its own scrolling page (it is not inside the workspace shell). The bar mirrors the app's: a left capsule flush with
+   the screen edge, a tab hanging from the top, a right capsule flush with the other edge. */
+.status-view { height: 100%; overflow-y: auto; background: var(--bg-canvas); color: var(--text-primary); }
+
+.status-view__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: var(--gap-3);
+  height: var(--appbar-h);
+}
+.status-view__left, .status-view__right, .status-view__tab {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  box-shadow: var(--elev-1);
+}
+.status-view__left {
+  justify-self: start;
+  height: 44px;
+  margin-top: 6px;
+  padding: 0 var(--gap-5);
+  border-left: 0;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+.status-view__tab {
+  height: var(--appbar-h);
+  margin: 0;
+  padding: 0 var(--gap-5);
+  border-top: 0;
+  border-radius: 0 0 22px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-view__right {
+  justify-self: end;
+  gap: var(--gap-3);
+  height: 44px;
+  margin-top: 6px;
+  padding: 0 var(--gap-4) 0 var(--gap-4);
+  border-right: 0;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+.status-view__open { color: var(--accent-ink); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+
+.status-view__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-5);
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--gap-6) var(--gap-4) var(--gap-6);
+}
+
+/* Answer and Refresh side by side, the ground track across the card under them; on a phone: answer, track, Refresh. */
+.status-view__answer {
+  display: grid;
+  /* minmax(0, 1fr): a plain 1fr column grew to the track's built-in 600 px and pushed the card off a phone screen. */
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "text refresh" "signal signal";
+  align-items: start;
+  gap: var(--gap-4) var(--gap-5);
+  padding: var(--gap-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+.status-view__answer-text { grid-area: text; display: flex; flex-direction: column; gap: var(--gap-1); min-width: 0; }
+.status-view__title { display: flex; align-items: center; gap: var(--gap-2); margin: 0; font-size: var(--text-xl); font-weight: 600; color: var(--text-primary); }
+.status-view__detail { margin: 0; color: var(--text-secondary); }
+.status-view__checked { margin: var(--gap-1) 0 0; font-size: var(--text-sm); color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.status-view__signal { grid-area: signal; min-width: 0; }
+.status-view__refresh { grid-area: refresh; align-self: start; display: flex; flex-direction: column; align-items: flex-end; gap: var(--gap-1); }
+.status-view__wait { font-size: var(--text-sm); color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+
+.status-view__note { margin: 0; max-width: 72ch; font-size: var(--text-sm); color: var(--text-tertiary); line-height: 1.6; }
+
+/* On a phone the tab would crowd the two capsules, so the title drops below them as a plain heading. */
+@media (max-width: 640px) {
+  .status-view__bar { grid-template-columns: auto 1fr; height: auto; row-gap: 0; }
+  .status-view__right { grid-row: 1; grid-column: 2; }
+  .status-view__tab {
+    grid-row: 2; grid-column: 1 / -1; justify-self: start;
+    height: auto; padding: var(--gap-4) var(--gap-4) 0;
+    border: 0; border-radius: 0; background: none; box-shadow: none;
+    font-size: var(--text-lg);
+  }
+  .status-view__left { padding: 0 var(--gap-4); }
+  .status-view__main { padding-top: var(--gap-4); }
+  .status-view__title { font-size: var(--text-lg); }
+  .status-view__answer { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "signal" "refresh"; gap: var(--gap-3); padding: var(--gap-4); }
+  .status-view__refresh { align-items: flex-start; }
+}

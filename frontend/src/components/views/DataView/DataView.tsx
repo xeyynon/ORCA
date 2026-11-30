@@ -44,12 +44,13 @@ export function DataView({ health, apiStatus, summary, update, onOpenHealth }: P
         <summary className="data-view__api-summary">
           <span className="data-view__api-title">API</span>
           <StatusIndicator tone={tone} label={label} />
-          <span className="data-view__api-hint">For developers: address, health check, build</span>
+          <span className="data-view__api-hint">For developers: address, health check, status page, build</span>
           <span className="data-view__api-chevron"><Icon name="chevron-down" size={16} /></span>
         </summary>
         <div className="data-view__api-grid">
           <FactRow label="Address"><Mono>{API_ORIGIN}</Mono>{API_ROUTE_NOTE ? <span className="data-view__route">{API_ROUTE_NOTE}</span> : null}</FactRow>
           <FactRow label="Health check"><button type="button" className="data-view__link data-view__link--button" onClick={onOpenHealth}>API health page</button></FactRow>
+          <FactRow label="Status page"><a className="data-view__link" href="/status" target="_blank" rel="noreferrer">Public status page</a></FactRow>
           <FactRow label="Interactive docs"><a className="data-view__link" href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">/docs (Swagger)</a></FactRow>
           <FactRow label="App build"><Mono>{__ORCA_BUILD__}</Mono></FactRow>
         </div>
