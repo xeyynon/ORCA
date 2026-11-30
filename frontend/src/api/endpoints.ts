@@ -3,10 +3,15 @@ import type {
   CatalogColumns, CatalogSummaryResponse, ConjunctionMethod, ConjunctionSearchResult, Health, OrbitPathResponse, PairAssessment,
   PositionsResponse, StatisticsResponse, TleRecord, UpdateTlesResponse,
 } from './types'
+import type { StatusResponse } from '@/lib/status'
 
 type Opt = { signal?: AbortSignal }
 
 export const getHealth = (o: Opt = {}) => apiFetch<Health>('/health', o)
+
+/** The public status page's rows. `refresh` asks the server to check now (it allows that once a minute for everyone). */
+export const getStatus = (refresh: boolean, o: Opt = {}) =>
+  apiFetch<StatusResponse>(refresh ? '/api/status?refresh=true' : '/api/status', o)
 
 export const getTles = (limit: number, o: Opt = {}) =>
   apiFetch<TleRecord[]>(`/api/tles?limit=${limit}`, o)

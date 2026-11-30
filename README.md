@@ -137,6 +137,8 @@ GROQ_API_KEY=gsk_...                          # enables the feature; empty = off
 
 **Hosted copy:** https://orca-vitap.vercel.app (frontend on Vercel, API on an Oracle Cloud Always Free VM). Every push to `main` redeploys it. As of 2026-10-15 the hosted copy still runs the original engine: the v2 work is on the branch `fix/honest-conjunctions`, not yet merged or pushed.
 
+**Status page:** https://orca-vitap.vercel.app/status, open without signing in. It says whether each part of ORCA can do its job right now: the server (timed from your browser), the catalog database, the age of the orbit data, the last CelesTrak update, sign-in and the optional AI answers. It reads `GET /api/status`, which reports fixed words only, calls nothing outside the server (CelesTrak is judged from the last recorded update), caches its result for 5 minutes and allows a forced refresh once a minute.
+
 ## How the risk model works
 
 The method is also served by `GET /api/conjunctions/method` and shown on the Conjunctions page.

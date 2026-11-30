@@ -28,6 +28,7 @@ envfile.load()
 
 import auth
 import assistant
+import status_checks
 from parser_pipeline import CelestrackClient, TLEDatabase, TLE
 
 from orbit_mech_engine import OrbitalElement, SGP4Propagator, CoordinateTransform, _julian_day, _gmst
@@ -47,7 +48,8 @@ logger = logging.getLogger(__name__)
  
 # Paths reachable without a token. Everything else under this app requires one (see require_auth).
 # /health stays open so a client can show "API online" before sign-in; it exposes only a count and a timestamp.
-PUBLIC_PATHS = {"/", "/health", "/api/auth/login", "/api/auth/status"}
+# /api/status feeds the public status page: fixed words per part of ORCA, no error text, paths or addresses.
+PUBLIC_PATHS = {"/", "/health", "/api/auth/login", "/api/auth/status", "/api/status"}
 _login_throttle = auth.LoginThrottle()
 FETCH_COOLDOWN_S = int(os.environ.get("ORCA_FETCH_COOLDOWN_S", "300"))
 # Celestrak group fetched on refresh. A hosted box may want a smaller one than "active".
@@ -372,6 +374,15 @@ def _last_fetch_status():
         return json.loads(raw) if raw else None
     except ValueError:
         return None
+
+
+_status_board = status_checks.default_board(db, auth, assistant, _last_fetch_status)
+
+
+@app.get("/api/status")
+def public_status(refresh: bool = Query(False, description="Run the checks now (at most once a minute for everyone)")):
+    """The public status page's rows. Sync on purpose: the checks read SQLite, so they run in FastAPI's threadpool."""
+    return _status_board.get(force=refresh)
 
 
 @app.get("/health")

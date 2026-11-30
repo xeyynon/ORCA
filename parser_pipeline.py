@@ -696,6 +696,14 @@ class TLEDatabase:
         finally:
             conn.close()
 
+    def get_epochs(self) -> List[str]:
+        """Every stored element set's epoch (ISO text, UTC). For the status page's data-age check."""
+        conn = sqlite3.connect(self.db_path)
+        try:
+            return [r[0] for r in conn.execute("SELECT epoch FROM tle WHERE epoch IS NOT NULL")]
+        finally:
+            conn.close()
+
     def count_tles(self) -> int:
         """Count TLE records in database"""
         conn = sqlite3.connect(self.db_path)

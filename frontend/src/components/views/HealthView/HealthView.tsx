@@ -85,6 +85,7 @@ export function HealthView({ health, apiStatus, check, onRecheck, onBack, now }:
           {json ? <CopyButton what="JSON" state={copyState(last, 'health-json')} onCopy={() => copy('health-json', json)} /> : null}
           <a className="health-view__link" href={`${API_BASE}/health`} target="_blank" rel="noreferrer">Open /health</a>
           <a className="health-view__link" href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">API docs (Swagger)</a>
+          <a className="health-view__link" href="/status" target="_blank" rel="noreferrer">Public status page</a>
         </div>
         {json ? <pre className="health-view__pre" tabIndex={0} aria-label="Raw health response">{json}</pre> : <p className="health-view__detail">Nothing has been received yet.</p>}
       </details>

@@ -1,0 +1,14 @@
+.status-group { display: flex; flex-direction: column; gap: var(--gap-2); }
+.status-group__title { display: flex; align-items: baseline; gap: var(--gap-2); margin: 0; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.status-group__count { color: var(--text-tertiary); font-weight: 400; font-variant-numeric: tabular-nums; }
+/* One row per line: each row carries a purpose line, which two columns squeezed until the state wrapped under it. */
+.status-group__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--gap-1) 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
