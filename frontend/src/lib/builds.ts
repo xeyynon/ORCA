@@ -12,6 +12,16 @@ export interface BuildNote {
 
 export const BUILDS: readonly BuildNote[] = [
   {
+    build: 1010,
+    date: '2026-11-30',
+    title: 'A public status page',
+    changes: [
+      'A status page at /status, open without signing in: one sentence on whether ORCA is working, then each part of it, with anything that needs attention first.',
+      'A ground track across the top sums it up in green, amber and red; the list below stays plain, so a problem stands out.',
+      'The Data page links to it, next to the API health page.',
+    ],
+  },
+  {
     build: 1009,
     date: '2026-11-18',
     title: 'A turning Earth and this list',
