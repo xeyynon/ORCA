@@ -90,7 +90,10 @@ export function fetchSummary(f: FetchOutcome | null | undefined): { tone: 'ok' |
     case 'empty': return { tone: 'warn', text: 'Came back empty' }
     case 'rate_limited': return { tone: 'warn', text: 'Refused by CelesTrak for too many requests' }
     case 'not_found': return { tone: 'bad', text: 'Refused because CelesTrak couldn’t find the source' }
-    case 'http_error': return { tone: 'bad', text: `Failed${f.http_status ? ` (HTTP ${f.http_status})` : ''}` }
+    // 5xx: CelesTrak itself was overloaded or down (its policy: wait at least 15 minutes), not ORCA failing
+    case 'http_error': return f.http_status && f.http_status >= 500
+      ? { tone: 'warn', text: `CelesTrak was busy or down (HTTP ${f.http_status})` }
+      : { tone: 'bad', text: `Failed${f.http_status ? ` (HTTP ${f.http_status})` : ''}` }
     case 'network_error': return { tone: 'bad', text: 'Failed because of a network problem' }
     default: return { tone: 'warn', text: f.detail }
   }

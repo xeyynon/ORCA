@@ -17,6 +17,7 @@ import json
 import os
 import shutil
 import tempfile
+import threading
 import asyncio
 from pathlib import Path
 import logging
@@ -51,7 +52,25 @@ logger = logging.getLogger(__name__)
 # /api/status feeds the public status page: fixed words per part of ORCA, no error text, paths or addresses.
 PUBLIC_PATHS = {"/", "/health", "/api/auth/login", "/api/auth/status", "/api/status"}
 _login_throttle = auth.LoginThrottle()
-FETCH_COOLDOWN_S = int(os.environ.get("ORCA_FETCH_COOLDOWN_S", "300"))
+FETCH_COOLDOWN_S = int(os.environ.get("ORCA_FETCH_COOLDOWN_S", "900"))
+# CelesTrak's usage policy (celestrak.org/usage-policy.php and NORAD/documentation/gp-data-formats.php, read 2026-11-30):
+# GP data updates every 2 hours and should be downloaded once per update (a second download in the window gets a 403,
+# and 50 errors in 2 hours sends the address to the firewall); after a 500/503 all requests stop for at least 15 minutes;
+# a temporary 403 block clears within 2 hours.
+FETCH_AFTER_OK_S = 7200
+FETCH_AFTER_ERROR_S = 900
+
+
+def fetch_cooldown_s(last: Optional[dict]) -> int:
+    """How long after the last fetch started before another may start, chosen from how that fetch ended."""
+    if not last:
+        return FETCH_COOLDOWN_S
+    status, code = last.get("status"), last.get("http_status") or 0
+    if status in ("ok", "rate_limited"):
+        return max(FETCH_COOLDOWN_S, FETCH_AFTER_OK_S)
+    if code >= 500 or status == "network_error":
+        return max(FETCH_COOLDOWN_S, FETCH_AFTER_ERROR_S)
+    return FETCH_COOLDOWN_S
 # Celestrak group fetched on refresh. A hosted box may want a smaller one than "active".
 TLE_GROUP = os.environ.get("ORCA_TLE_GROUP", "active")
 # A built frontend (frontend/dist) to serve from this same origin. Unset in development, where Vite serves it.
@@ -121,6 +140,9 @@ def _orbital_elements(tles) -> Dict[str, tuple]:
         elements[tle.norad_cat_id] = (oe, tle.object_name)
     return elements
 
+
+# A conjunction search holds this while it runs (see search_conjunctions).
+_search_lock = threading.Lock()
 
 # In-memory cache for expensive computations
 _conjunction_cache = {}
@@ -461,14 +483,16 @@ async def update_tles(background_tasks: BackgroundTasks):
     # fetch inside the cooldown. The stamp is written now, not on completion, so double clicks are caught too.
     started = db.get_cache("tle_fetch_started")
     if started:
+        cooldown = fetch_cooldown_s(_last_fetch_status())
         try:
-            wait = int(FETCH_COOLDOWN_S - (datetime.utcnow() - datetime.fromisoformat(started)).total_seconds())
+            wait = int(cooldown - (datetime.utcnow() - datetime.fromisoformat(started)).total_seconds())
         except ValueError:
             wait = 0
         if wait > 0:
             raise HTTPException(
                 status_code=429,
-                detail=f"A Celestrak fetch ran recently. Celestrak rate-limits repeated requests; try again in {-(-wait // 60)} minute(s).",
+                detail=f"CelesTrak updates its data every 2 hours and asks for one download per update, and a pause after "
+                       f"an error. Try again in {-(-wait // 60)} minute{'s' if -(-wait // 60) != 1 else ''}.",
                 headers={"Retry-After": str(wait)},
             )
     db.set_cache("tle_fetch_started", datetime.utcnow().isoformat())
@@ -832,49 +856,57 @@ def search_conjunctions(  # sync on purpose: runs in FastAPI's threadpool so /he
     (about 1.5 min per day of horizon for ~16,000 objects on a laptop).
     """
 
-    # Load catalog
-    all_tles = db.get_all_tles()
+    # One search at a time: a full-catalog day peaks near half the host's memory, and a cancelled or retried search
+    # keeps running here (the server cannot see the browser leave), so a second one would double the load.
+    if not _search_lock.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail="A conjunction search is already running on the server. "
+                                                    "Wait for it to finish, then try again.")
+    try:
+        # Load catalog
+        all_tles = db.get_all_tles()
     
-    if len(all_tles) < 2:
-        raise HTTPException(status_code=400, detail="Insufficient TLEs in database")
+        if len(all_tles) < 2:
+            raise HTTPException(status_code=400, detail="Insufficient TLEs in database")
     
-    orbital_elements = _orbital_elements(all_tles)
+        orbital_elements = _orbital_elements(all_tles)
     
-    detector = ConjunctionDetector(time_horizon_days=time_horizon_days)
-    search = ConjunctionSearch(detector)
-    started = datetime.utcnow()
-    conjunctions = search.search_catalog(orbital_elements, top=limit)
-    stats = search.last_stats
-    window_start, window_end = search.last_window
+        detector = ConjunctionDetector(time_horizon_days=time_horizon_days)
+        search = ConjunctionSearch(detector)
+        started = datetime.utcnow()
+        conjunctions = search.search_catalog(orbital_elements, top=limit)
+        stats = search.last_stats
+        window_start, window_end = search.last_window
 
-    return ConjunctionSearchResponse(
-        events=[
-            ConjunctionResponse(
-                sat1_id=c.sat1_id,
-                sat1_name=c.sat1_name,
-                sat2_id=c.sat2_id,
-                sat2_name=c.sat2_name,
-                tca=c.tca.isoformat(),
-                min_distance_km=c.min_distance,
-                probability_of_collision=c.probability_of_collision,
-                risk_level=c.risk_level,
-                relative_velocity_kms=c.relative_velocity_kms,
-                tle_age_days=c.tle_age_days,
-                uncertainty_km=c.uncertainty_km,
-                long_encounter=c.long_encounter,
-            )
-            for c in conjunctions
-        ],
-        total_events=stats.get("total_events", 0),
-        tier_counts=stats.get("tier_counts", {}),
-        long_encounters=stats.get("long_encounters", 0),
-        window_start=window_start.isoformat(),
-        window_end=window_end.isoformat(),
-        objects=len(orbital_elements),
-        report_km=detector.report_km,
-        step_s=detector.step_s,
-        runtime_s=(datetime.utcnow() - started).total_seconds(),
-    )
+        return ConjunctionSearchResponse(
+            events=[
+                ConjunctionResponse(
+                    sat1_id=c.sat1_id,
+                    sat1_name=c.sat1_name,
+                    sat2_id=c.sat2_id,
+                    sat2_name=c.sat2_name,
+                    tca=c.tca.isoformat(),
+                    min_distance_km=c.min_distance,
+                    probability_of_collision=c.probability_of_collision,
+                    risk_level=c.risk_level,
+                    relative_velocity_kms=c.relative_velocity_kms,
+                    tle_age_days=c.tle_age_days,
+                    uncertainty_km=c.uncertainty_km,
+                    long_encounter=c.long_encounter,
+                )
+                for c in conjunctions
+            ],
+            total_events=stats.get("total_events", 0),
+            tier_counts=stats.get("tier_counts", {}),
+            long_encounters=stats.get("long_encounters", 0),
+            window_start=window_start.isoformat(),
+            window_end=window_end.isoformat(),
+            objects=len(orbital_elements),
+            report_km=detector.report_km,
+            step_s=detector.step_s,
+            runtime_s=(datetime.utcnow() - started).total_seconds(),
+        )
+    finally:
+        _search_lock.release()
 
  
 @app.get("/api/conjunction-pair/{id1}/{id2}")
