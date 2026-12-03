@@ -1,2 +1,5 @@
-.swatch { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; }
-.swatch--circle { border-radius: 50%; }
+/* Every key takes a 20 px box (squares centred in it), so legend labels line up whatever the key. */
+.swatch { display: inline-block; flex: none; width: 10px; height: 10px; margin-inline: 5px; border-radius: 1px; }
+.swatch--line { width: 20px; height: 10px; margin-inline: 0; border-radius: 0; }
+/* High contrast drops background colours; a key must keep its colour to mean anything. */
+@media (forced-colors: active) { .swatch { forced-color-adjust: none; } }

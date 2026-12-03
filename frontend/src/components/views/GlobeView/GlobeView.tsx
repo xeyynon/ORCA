@@ -212,7 +212,7 @@ export function GlobeView({ catalog, totalCount, selection, focus, conjunction, 
               <Button size="sm" onClick={() => setPrefs({ footOpen: true })}>
                 <Icon name="chevron-up" size={14} />
                 <Mono>{formatSimTime(simMs)}</Mono>
-                {playback.offsetH === 0 && !playback.playing ? <Badge tone="ok">Live</Badge> : <Badge tone="warn">{playback.playing ? `Playing ${playback.speed}×` : 'Paused'}</Badge>}
+                {playback.offsetH === 0 && !playback.playing ? <Badge tone="ok">Live</Badge> : <Badge tone="neutral">{playback.playing ? `Playing ${playback.speed}×` : 'Paused'}</Badge>}
               </Button>
             </div>
           )}
@@ -227,6 +227,7 @@ export function GlobeView({ catalog, totalCount, selection, focus, conjunction, 
               total={loaded ? summary.data?.total ?? null : null}
               showOrbit={prefs.showOrbits && selection.length > 0}
               hasConjunction={activeConj !== null}
+              conjunctionColor={activeConj ? `var(--risk-${riskTone(activeConj.risk_level)})` : undefined}
               hasSelection={selection.length > 0}
               skipped={positions.data?.skipped ?? 0}
             />

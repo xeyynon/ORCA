@@ -24,7 +24,7 @@ type Props = {
 }
 
 export function DataView({ health, apiStatus, summary, update, onOpenHealth }: Props) {
-  const tone = apiStatus === 'online' ? 'ok' : apiStatus === 'offline' ? 'bad' : 'warn'
+  const tone = apiStatus === 'online' ? 'ok' : apiStatus === 'offline' ? 'bad' : 'busy'
   const label = apiStatus === 'online' ? 'Online' : apiStatus === 'offline' ? 'Can’t be reached' : 'Checking…'
   return (
     <PageLayout narrow>

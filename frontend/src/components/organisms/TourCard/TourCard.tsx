@@ -1,7 +1,6 @@
 import type { Ref } from 'react'
 import { stepLabel } from '@/lib/tour'
 import { Button } from '../../atoms/Button/Button'
-import { StepDots } from '../../molecules/StepDots/StepDots'
 import './TourCard.css'
 
 type Props = {
@@ -32,7 +31,6 @@ export function TourCard({ ref, stepId, title, body, index, total, sheet, titleI
     <div ref={ref} className={sheet ? 'tour-card tour-card--sheet' : 'tour-card'} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={bodyId} tabIndex={-1}>
       <div className="tour-card__progress">
         <span className="tour-card__count">{stepLabel(index, total)}</span>
-        <StepDots count={total} current={index} />
       </div>
       <div aria-live="polite">
         <div className="tour-card__text" key={stepId}>

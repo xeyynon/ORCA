@@ -1,9 +1,10 @@
 import { cx } from '@/lib/cx'
 import type { BadgeTone } from '../../atoms/Badge/Badge'
+import type { SignalKind } from '@/lib/signal'
 import { StatusField } from '../../molecules/StatusField/StatusField'
 import './StatusBar.css'
 
-export interface StatusItem { label: string; value: string | null; tone?: BadgeTone; title?: string; dotOnly?: boolean }
+export interface StatusItem { label: string; value: string | null; tone?: BadgeTone; mark?: SignalKind | null; title?: string; labelOnly?: boolean }
 type Props = {
   /** The system's health (API, catalog, data age, refresh): on the left, and the way into the Data page. */
   items: readonly StatusItem[]

@@ -65,12 +65,12 @@ test('no coloured side stripes on boxes (rules.md §11.21)', () => {
 
 /**
  * A background TINTED with a status hue (a colour-mix of ok/warn/bad/risk, or an *-bg tint) behind words: status goes
- * on the word or dot, never a fill (UI-13/UI-22). Solid marks (chart segments, track markers, dots) are graphics, allowed.
+ * on the word and its SignalMark, never a fill (UI-13/UI-22). Solid marks (chart segments, track markers) are graphics, allowed.
  */
 const STATUS_FILL = /(background|-bg\s*:)[^;]*color-mix\([^;]*var\(--(ok|warn|bad|risk-[a-z]+)\)|background[^;]*--(ok|warn|bad)-bg/
 
 test('no status colour used as a fill (audit 2026-11-15 #3)', () => {
-  assert.deepEqual(offenders(inComponents(/\.css$/), STATUS_FILL).filter((o) => !/atoms\/Dot\//.test(o)), [])
+  assert.deepEqual(offenders(inComponents(/\.css$/), STATUS_FILL), [])
 })
 
 /** Typed arrows and carets used as UI (→ ← › ▲ ▼, or their CSS escapes): use an SVG icon from Icon (UI-17, UI-49). */
@@ -173,4 +173,114 @@ test('one spelling for the catalog and for CelesTrak in app code (audit 2026-11-
   const files = walk(SRC).filter((p) => /\.(ts|tsx)$/.test(p) && !/\.test\.ts$/.test(p))
   const bad = offenders(files, /\bcatalogue\b|\bCatalogue\b|Celestrak/).filter((o) => !/lib\/askOrca\.ts:\d+\s+('NORAD ID'|overview):/.test(o))
   assert.deepEqual(bad, [])
+})
+
+/*
+ * No status dots (owner's choice 2026-12-03: Caution and warning). A round dot in a status colour said "something" on
+ * every row whatever the state, and told states apart by colour alone. Now a normal state is a plain word with no mark
+ * (UI-155), and a state that needs attention gets its own shape from lib/signal.ts beside its word (UI-152, UI-153).
+ * These checks stop the dot coming back under another name.
+ */
+
+/** CSS with its comments blanked out, line breaks kept so line numbers still match. */
+const stripCssComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '))
+
+/** A class name that is a dot: "dot" or "dots" on its own or as one part of a BEM name (status-dot, badge__dot, dot--ok). */
+const DOT_CLASS = /(^|[-_])dots?($|[-_])/i
+
+/** Class names in a CSS file, with their line numbers (comments skipped). */
+function cssClasses(css: string): { name: string; line: number }[] {
+  const out: { name: string; line: number }[] = []
+  stripCssComments(css).split('\n').forEach((text, i) => {
+    for (const m of text.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) out.push({ name: m[1], line: i + 1 })
+  })
+  return out
+}
+
+/** Words inside the string literals of the lines that set a class (className=… or cx(…)) in a TSX file. */
+function tsxClasses(src: string): { name: string; line: number }[] {
+  const out: { name: string; line: number }[] = []
+  src.split('\n').forEach((text, i) => {
+    if (!/className|\bcx\(/.test(text)) return
+    for (const m of text.matchAll(/(['"`])(.*?)\1/g)) {
+      for (const name of m[2].split(/[\s{}$()]+/)) if (name) out.push({ name, line: i + 1 })
+    }
+  })
+  return out
+}
+
+// UI-152, UI-153 (owner's choice 2026-12-03: Caution and warning). Catches: a Dot or StepDots component folder, any
+// import of one, and any class named like a dot (.dot, .status-dot, .badge__dot, .dot--ok) in component CSS or TSX.
+test('no dot component or dot class name in components (UI-152, UI-153)', () => {
+  const files = walk(COMPONENTS)
+  const bad: string[] = []
+  for (const f of files) {
+    const r = rel(f)
+    if (r.split('/').slice(0, -1).some((seg) => /^Dot|Dots?$/.test(seg))) bad.push(`${r}  (a dot component folder)`)
+    if (/\.css$/.test(f)) for (const c of cssClasses(read(f))) { if (DOT_CLASS.test(c.name)) bad.push(`${r}:${c.line}  .${c.name}`) }
+    if (/\.tsx$/.test(f)) {
+      for (const c of tsxClasses(read(f))) if (DOT_CLASS.test(c.name)) bad.push(`${r}:${c.line}  class ${c.name}`)
+      read(f).split('\n').forEach((line, i) => { if (/from '[^']*\/(Dot|StepDots)\/|\bimport\s*\{[^}]*\b(Dot|StepDots)\b/.test(line)) bad.push(`${r}:${i + 1}  imports a dot`) })
+    }
+  }
+  assert.deepEqual(bad, [])
+})
+
+/** A radius that makes a small box round: 50%, 100%, the pill token or a huge px value, on its own (not per corner). */
+const ROUND = /border-radius\s*:\s*(50%|100%|var\(--radius-pill\)|9{3,}px)\s*(;|$)/
+/** A background in a status or risk colour (ok, warn, bad, risk-*, and their -ink / -bg variants). */
+const STATUS_BG = /background(-color)?\s*:[^;]*var\(--(ok|warn|bad|risk-[a-z]+)(-[a-z]+)?\)/
+
+/** The classes of the element a selector styles: the last compound of each comma-separated part. */
+const subjectClasses = (selector: string) =>
+  selector.split(',').flatMap((part) => [...(part.trim().split(/\s*[\s>+~]\s*/).pop() ?? '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]))
+
+// UI-153, UI-155 (owner's choice 2026-12-03: Caution and warning). Reads whole rule blocks, not lines, and catches both
+// forms of a round status mark: one rule that is round AND has a status background, and the way the old Dot atom did it,
+// a round base class (.dot { border-radius: 50% }) whose modifier rules set the status colour (.dot--bad { background:
+// var(--bad) }). A round mark in a neutral or accent colour (spinner, switch thumb, count bubble) is not a status mark.
+test('no round mark in a status or risk colour in component CSS (UI-153, UI-155)', () => {
+  const bad: string[] = []
+  for (const f of inComponents(/\.css$/)) {
+    const css = stripCssComments(read(f))
+    const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+      selector: m[1].trim(), body: m[2], line: css.slice(0, (m.index ?? 0) + m[0].indexOf('{')).split('\n').length,
+    }))
+    const round = new Set(blocks.filter((b) => ROUND.test(b.body)).flatMap((b) => subjectClasses(b.selector)))
+    for (const b of blocks) {
+      if (!STATUS_BG.test(b.body)) continue
+      const sameRule = ROUND.test(b.body)
+      const modifierOfRound = subjectClasses(b.selector).some((c) => [...round].some((r) => c === r || c.startsWith(`${r}--`)))
+      if (sameRule || modifierOfRound) bad.push(`${rel(f)}:${b.line}  ${b.selector}`)
+    }
+  }
+  assert.deepEqual(bad, [])
+})
+
+// UI-153 (owner's choice 2026-12-03: Caution and warning). Legend keys are drawn like the mark they name (squares for
+// points, line samples for lines); a round key reads as a status dot. Catches the old swatch--circle class, a shape of
+// "circle" passed to any component, and 'circle' coming back into the Swatch kinds (then tsc lets kind="circle" through).
+test('legend swatches are never circles (UI-153)', () => {
+  const CIRCLE_KEY = /swatch--circle|\bshape\s*[=:]\s*\{?\s*['"`]circle['"`]/
+  assert.deepEqual(offenders(inComponents(/\.(tsx|css)$/), CIRCLE_KEY), [])
+  assert.doesNotMatch(read(join(COMPONENTS, 'atoms/Swatch/Swatch.tsx')), /['"`]circle['"`]/)
+})
+
+// UI-152, UI-155 (owner's choice 2026-12-03: Caution and warning). The four components that show a state draw its mark
+// with SignalMark, and only the kind that signalFor(tone) gives or that the caller passed as `mark`, so a normal tone
+// (ok, accent, neutral, medium, low, negligible) gets no mark. Catches a Dot coming back into any of them, a SignalMark
+// with a hard-coded kind, and a kind picked without signalFor.
+test('Badge, StatusIndicator, StatusField and Callout mark a state only through signalFor (UI-152, UI-155)', () => {
+  for (const f of ['atoms/Badge/Badge.tsx', 'molecules/StatusIndicator/StatusIndicator.tsx', 'molecules/StatusField/StatusField.tsx', 'molecules/Callout/Callout.tsx']) {
+    const src = read(join(COMPONENTS, f))
+    assert.match(src, /^import \{ SignalMark \} from '[^']*\/SignalMark\/SignalMark'/m, `${f} imports SignalMark`)
+    assert.doesNotMatch(src, /\bDot\b|StepDots|\/Dot\//, `${f} has no Dot`)
+    assert.match(src, /\bsignalFor\(/, `${f} asks signalFor for the mark`)
+    const kinds = [...src.matchAll(/<SignalMark\s+kind=\{([^}]*)\}/g)].map((m) => m[1].trim())
+    assert.ok(kinds.length > 0, `${f} renders a SignalMark`)
+    for (const k of kinds) {
+      const ok = /^signalFor\(/.test(k) || (k === 'kind' && /const kind = mark !== undefined \? mark : signalFor\(tone\)/.test(src))
+      assert.ok(ok, `${f}: SignalMark kind={${k}} must come from signalFor(tone) or the caller's mark`)
+    }
+  }
 })

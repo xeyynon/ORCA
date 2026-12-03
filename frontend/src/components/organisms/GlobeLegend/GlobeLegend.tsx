@@ -17,6 +17,8 @@ type Props = {
   total: number | null
   showOrbit: boolean
   hasConjunction: boolean
+  /** The active pair's risk colour (a CSS value), so the key matches the line drawn. */
+  conjunctionColor?: string
   hasSelection: boolean
   /** Objects SGP4 could not place: said on the same line as the drawing count, not in a corner of its own. */
   skipped?: number
@@ -30,7 +32,7 @@ type Props = {
  * On narrow screens it starts as one line ("Show the key") that expands, so it does not cover the top of the globe
  * (audit 2026-11-18 #32); the button is hidden on wide screens, where everything shows.
  */
-export function GlobeLegend({ colorBy, shown, total, showOrbit, hasConjunction, hasSelection, skipped = 0 }: Props) {
+export function GlobeLegend({ colorBy, shown, total, showOrbit, hasConjunction, conjunctionColor = 'var(--risk-high)', hasSelection, skipped = 0 }: Props) {
   const capped = (total !== null && total > shown) || skipped > 0
   const marks = hasSelection || showOrbit || hasConjunction
   const [open, setOpen] = useState(false)
@@ -44,16 +46,16 @@ export function GlobeLegend({ colorBy, shown, total, showOrbit, hasConjunction, 
         <Label>{colorBy === 'altitude' ? 'Objects coloured by current altitude' : colorBy === 'constellation' ? 'Objects coloured by constellation (name)' : 'Objects coloured by type'}</Label>
         <div className="globe-legend__items">
           {colorBy === 'altitude'
-            ? ALTITUDE_BANDS.map((b) => <LegendItem key={b} shape="circle" color={ALTITUDE_BAND_COLOR[b]} label={ALTITUDE_BAND_LABEL[b]} />)
+            ? ALTITUDE_BANDS.map((b) => <LegendItem key={b} color={ALTITUDE_BAND_COLOR[b]} label={ALTITUDE_BAND_LABEL[b]} />)
             : colorBy === 'constellation'
-            ? GLOBE_CONSTELLATIONS.map((g) => <LegendItem key={g} shape="circle" color={CONSTELLATION_COLOR[g]} label={GLOBE_CONSTELLATION_LABEL[g]} />)
-            : OBJECT_TYPES.map((t) => <LegendItem key={t} shape="circle" color={OBJECT_TYPE_COLOR[t]} label={OBJECT_TYPE_LABEL[t]} />)}
+            ? GLOBE_CONSTELLATIONS.map((g) => <LegendItem key={g} color={CONSTELLATION_COLOR[g]} label={GLOBE_CONSTELLATION_LABEL[g]} />)
+            : OBJECT_TYPES.map((t) => <LegendItem key={t} color={OBJECT_TYPE_COLOR[t]} label={OBJECT_TYPE_LABEL[t]} />)}
         </div>
       </div>
-      {hasSelection ? <LegendItem shape="circle" color="var(--text-primary)" label="Selected" /> : null}
-      {showOrbit ? <LegendItem color="var(--globe-orbit)" label="One full orbit of the selected object" /> : null}
+      {hasSelection ? <LegendItem color="var(--text-primary)" label="Selected" /> : null}
+      {showOrbit ? <LegendItem kind="line" color="var(--globe-orbit)" label="One full orbit of the selected object" /> : null}
       {/* Drawn between where the two are at the time shown, not at closest approach (audit 2026-11-18 #12). */}
-      {hasConjunction ? <LegendItem color="var(--risk-high)" label="Dashed line: the two objects at the time shown, with a ring midway between them" /> : null}
+      {hasConjunction ? <LegendItem kind="dashed" color={conjunctionColor} label="Dashed line: the two objects at the time shown, with a ring midway between them" /> : null}
       {capped ? (
         <div className="globe-legend__cap">
           Showing {integer(shown)}{total !== null ? <> of {integer(total)}</> : null} objects{skipped > 0 ? <> ({integer(skipped)} couldn’t be propagated)</> : null}.
