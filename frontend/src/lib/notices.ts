@@ -37,7 +37,7 @@ export function buildNotices({ apiStatus, stale, searchPhase, searchSource }: No
     out.push({ id: 'stale', tone: 'warn', title: stale.title, detail: 'Treat positions and risks as a rough guide, or refresh the catalog.', go: 'data' })
   }
   if (searchPhase === 'running') {
-    // The same tone as the status bar's "Search running" (amber): one tone for "in progress" (audit 2026-11-18 #34).
+    // In progress: NoticeRow shows the turning ring, as the status bar does for a running search (one mark for "in progress").
     out.push({ id: 'search-running', tone: 'warn', inProgress: true, title: 'A conjunction search is running', detail: 'It will keep going while you use other pages.', go: 'conjunctions' })
   }
   if (searchPhase === 'done' && searchSource === 'live') {

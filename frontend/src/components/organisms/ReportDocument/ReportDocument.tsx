@@ -9,7 +9,9 @@ import { pairKey } from '@/lib/pair'
 import { includedSections, REPORT_MARKING, REPORT_SECTIONS, tierRows } from '@/lib/report'
 import type { ReportOptions, ReportSectionId } from '@/lib/report'
 import { RISK_TIER_SOURCE, riskTierLines, riskTierSentence, riskTone } from '@/lib/risk'
+import { signalFor } from '@/lib/signal'
 import { formatUtc } from '@/lib/time'
+import { SignalMark } from '../../atoms/SignalMark/SignalMark'
 import './ReportDocument.css'
 
 const BASE = import.meta.env.BASE_URL
@@ -42,9 +44,14 @@ type Props = {
   preview?: boolean
 }
 
-/** A risk tier as a coloured dot and its word: never colour alone, and readable in black-and-white print. */
+/**
+ * A risk tier as its word, plus a shape for CRITICAL (filled triangle) and HIGH (filled diamond) only. The five paper inks
+ * print as one grey (L* 40.0 to 48.3, measured 2026-12-02), so on paper the word and the shape carry the tier, never hue.
+ */
 function Risk({ level }: { level: RiskLevel }) {
-  return <span className="report__risk"><span className={`report__dot report__dot--${riskTone(level)}`} aria-hidden="true" />{level}</span>
+  const tone = riskTone(level)
+  const kind = signalFor(tone)
+  return <span className={`report__risk report__risk--${tone}`}>{kind ? <SignalMark kind={kind} size={11} /> : null}{level}</span>
 }
 
 /** Pc as everywhere else in ORCA ("2.83 × 10⁻⁵", lib/format.pc), kept on one line. */

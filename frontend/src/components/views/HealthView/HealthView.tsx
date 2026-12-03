@@ -8,7 +8,8 @@ import { agoShort, healthHeadline, healthJson } from '@/lib/health'
 import { fetchSummary } from '@/lib/homeBoard'
 import { formatUtc } from '@/lib/time'
 import { Button } from '../../atoms/Button/Button'
-import { Dot } from '../../atoms/Dot/Dot'
+import { SignalMark } from '../../atoms/SignalMark/SignalMark'
+import { signalFor } from '@/lib/signal'
 import { Icon } from '../../atoms/Icon/Icon'
 import { Mono } from '../../atoms/Mono/Mono'
 import { CopyButton } from '../../molecules/CopyButton/CopyButton'
@@ -46,7 +47,7 @@ export function HealthView({ health, apiStatus, check, onRecheck, onBack, now }:
       <SectionHeader title="API health" subtitle="Shows whether the ORCA API is responding, and what it says about its catalog." />
 
       <section className="health-view__answer" aria-live="polite">
-        <div className="health-view__answer-title"><Dot tone={head.tone} /> {head.title}</div>
+        <div className="health-view__answer-title">{(() => { const k = signalFor(head.tone); return k ? <SignalMark kind={k} size={16} /> : null })()} {head.title}</div>
         <p className="health-view__answer-detail">{head.detail}</p>
         <div className="health-view__answer-foot">
           <span className="health-view__checked">Last check {agoShort(check.checkedAt, now)}</span>

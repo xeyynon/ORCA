@@ -1,4 +1,4 @@
-/* A compact, precise table on one surface: small risk labels (dot + word), mono figures, no oversized badges. The table
+/* A compact, precise table on one surface: small risk labels (word, plus a shape for critical and high), mono figures, no oversized badges. The table
    scrolls inside its own box on a narrow screen; the page never does. */
 .approach { display: flex; flex-direction: column; gap: var(--gap-3); min-width: 0; }
 .approach__table .data-table__scroll { border-radius: var(--radius-lg); background: var(--surface-1); }

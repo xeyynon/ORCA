@@ -45,7 +45,7 @@ export function PlaybackBar({ offsetH, playing, speed, simMs, tcaOffsetH, onTogg
       <div className="playback__track">
         <div className="playback__time">
           <label htmlFor={sliderId}><Mono>{formatSimTime(simMs)}</Mono></label>
-          {live ? <Badge tone="ok">Live</Badge> : <Badge tone="warn">{playing ? `Playing ${speed}×` : 'Paused'}</Badge>}
+          {live ? <Badge tone="ok">Live</Badge> : <Badge tone="neutral">{playing ? `Playing ${speed}×` : 'Paused'}</Badge>}
         </div>
         <div className="playback__slider">
           <input id={sliderId} className="playback__range" type="range" min={0} max={MAX_OFFSET_H} step={0.25} value={offsetH} onChange={(e) => onScrub(Number(e.target.value))} aria-label="Simulated time, hours from now" />

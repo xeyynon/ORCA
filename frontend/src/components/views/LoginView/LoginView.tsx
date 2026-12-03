@@ -40,7 +40,8 @@ export function LoginView({ configured, notice, busy, failure, onSubmit, corner 
         <h1 className="login-view__title">Sign in</h1>
         <p className="login-view__sub">Follow satellites in orbit, see which ones pass close to each other, and check how up to date the data is.</p>
 
-        {notice ? <Callout tone="warn" title="Signed out">{notice}</Callout> : null}
+        {/* A normal sign-out is not a fault: words only, no warning mark or colour (owner, 2026-12-03). */}
+        {notice ? <Callout tone="info" title="Signed out">{notice}</Callout> : null}
 
         {configured === false ? (
           <Callout tone="warn" title="No operator login has been set up yet">

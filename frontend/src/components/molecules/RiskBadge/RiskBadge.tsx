@@ -4,7 +4,7 @@ import { Badge } from '../../atoms/Badge/Badge'
 
 type Props = { level: RiskLevel }
 
-/** Risk is a dot AND a word (the dot comes from Badge): status is never colour alone. */
+/** Risk is its word, plus a shape for CRITICAL and HIGH only (Badge and lib/signal.ts): status is never colour alone. */
 export function RiskBadge({ level }: Props) {
   return <Badge tone={riskTone(level)}>{level}</Badge>
 }

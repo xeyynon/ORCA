@@ -1,0 +1,12 @@
+/* Ink per kind; the shape carries the meaning on its own. Only "running" moves, and only while it is shown. */
+.signal-mark { flex: none; display: inline-block; vertical-align: -2px; }
+.signal-mark--warning { color: var(--bad-ink); }
+/* The ink shades: --risk-high measured 2.91:1 on a selected light row; --risk-high-ink keeps marks at 3:1 or more. */
+.signal-mark--critical { color: var(--risk-critical-ink); }
+.signal-mark--caution, .signal-mark--ageing { color: var(--warn-ink); }
+.signal-mark--high { color: var(--risk-high-ink); }
+.signal-mark--running { color: var(--accent-ink); }
+.signal-mark__arc { transform-origin: 8px 8px; animation: signal-turn 1.2s linear infinite; }
+@keyframes signal-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .signal-mark__arc { animation: none; } }
+@media (forced-colors: active) { .signal-mark { color: CanvasText; } }

@@ -13,8 +13,8 @@ type Props = {
   summary: CatalogSummaryResponse | null
   error: string | null
   onRetry: () => void
-  /** True while the Globe colours objects by type: only then do the rows carry the type colour dots. Under the altitude
-      colours the same blue and pink mean LEO and GEO, so a dot here would say two things (audit 2026-11-18, P2 #31). */
+  /** True while the Globe colours objects by type: only then do the rows carry the type colour keys. Under the altitude
+      colours the same blue and pink mean LEO and GEO, so a key here would say two things (audit 2026-11-18, P2 #31). */
   typeColours: boolean
 }
 
@@ -32,7 +32,7 @@ export function CatalogSummaryCard({ summary, error, onRetry, typeColours }: Pro
           <div className="catalog-summary__sub">Total objects</div>
           <div className="catalog-summary__rows">
             {OBJECT_TYPES.map((t) => typeColours ? (
-              <LegendItem key={t} shape="circle" color={OBJECT_TYPE_COLOR[t]} label={OBJECT_TYPE_LABEL[t]} value={integer(summary.by_type[t])} />
+              <LegendItem key={t} color={OBJECT_TYPE_COLOR[t]} label={OBJECT_TYPE_LABEL[t]} value={integer(summary.by_type[t])} />
             ) : (
               <div key={t} className="catalog-summary__row">
                 <span className="catalog-summary__label">{OBJECT_TYPE_LABEL[t]}</span>

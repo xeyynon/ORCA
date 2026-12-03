@@ -2,7 +2,8 @@ import type { FetchOutcome } from '@/api/types'
 import { days, integer } from '@/lib/format'
 import { fetchSummary, freshness } from '@/lib/homeBoard'
 import { formatUtc } from '@/lib/time'
-import { Dot } from '../../atoms/Dot/Dot'
+import { signalFor } from '@/lib/signal'
+import { SignalMark } from '../../atoms/SignalMark/SignalMark'
 import { Skeleton } from '../../atoms/Skeleton/Skeleton'
 import { ArrowLink } from '../../molecules/ArrowLink/ArrowLink'
 import { BlockHeader } from '../../molecules/BlockHeader/BlockHeader'
@@ -48,7 +49,7 @@ export function DataQuality({ medianAgeDays, newestAgeDays, measuredOver, stored
             {medianAgeDays !== null ? (
               <>
                 <span className="data-quality__figure">{days(medianAgeDays)}</span>
-                {fresh ? <span className="data-quality__word"><Dot tone={fresh.tone} /> {fresh.word}</span> : null}
+                {fresh ? <span className="data-quality__word">{fresh.tone === 'warn' ? <SignalMark kind="ageing" /> : null} {fresh.word}</span> : null}
               </>
             ) : catalogFailed ? <span className="data-quality__missing">Not available because the catalog didn’t load</span> : <Skeleton width="8ch" />}
           </dd>
@@ -77,12 +78,12 @@ export function DataQuality({ medianAgeDays, newestAgeDays, measuredOver, stored
         {known && failedFetch && lastFetch ? (
           <div className="data-quality__row">
             <dt>Last download attempt</dt>
-            <dd><span className="data-quality__word"><Dot tone={failedFetch.tone} /> {failedFetch.text}<span className="data-quality__when"> · {formatUtc(lastFetch.at)}</span></span></dd>
+            <dd><span className="data-quality__word">{(() => { const k = signalFor(failedFetch.tone); return k ? <SignalMark kind={k} /> : null })()} {failedFetch.text}<span className="data-quality__when"> · {formatUtc(lastFetch.at)}</span></span></dd>
           </div>
         ) : null}
         <div className="data-quality__row">
           <dt>ORCA API</dt>
-          <dd><span className="data-quality__word"><Dot tone={apiStatus === 'online' ? 'ok' : apiStatus === 'offline' ? 'bad' : 'warn'} /> {apiStatus === 'online' ? 'Connected' : apiStatus === 'offline' ? 'Not responding' : 'Checking'}</span></dd>
+          <dd><span className="data-quality__word">{apiStatus === 'offline' ? <SignalMark kind="warning" /> : apiStatus === 'online' ? null : <SignalMark kind="running" />} {apiStatus === 'online' ? 'Connected' : apiStatus === 'offline' ? 'Not responding' : 'Checking'}</span></dd>
         </div>
       </dl>
     </section>

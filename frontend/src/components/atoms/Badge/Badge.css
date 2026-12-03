@@ -1,4 +1,5 @@
-/* A status word: dot + word in the status ink. No fill, no box, no uppercase transform (it turned "36.6 d" into
+/* A status word, plus a shape only when something needs attention. Normal states (ok, medium, low, negligible) are
+   plain words without colour (UI-155). No fill, no box, no uppercase transform (it turned "36.6 d" into
    "36.6 D"); words that are uppercase in the data (risk tiers) stay so. */
 .badge {
   --badge-fg: var(--text-secondary);
@@ -13,11 +14,11 @@
 }
 .badge--neutral    { font-weight: 500; }
 .badge--accent     { --badge-fg: var(--accent-ink); }
-.badge--ok         { --badge-fg: var(--ok-ink); }
+.badge--ok, .badge--busy { font-weight: 500; }
 .badge--warn       { --badge-fg: var(--warn-ink); }
 .badge--bad        { --badge-fg: var(--bad-ink); }
 .badge--critical   { --badge-fg: var(--risk-critical-ink); }
 .badge--high       { --badge-fg: var(--risk-high-ink); }
-.badge--medium     { --badge-fg: var(--risk-medium-ink); }
-.badge--low        { --badge-fg: var(--risk-low-ink); }
-.badge--negligible { --badge-fg: var(--risk-negligible-ink); }
+.badge--medium     { --badge-fg: var(--text-primary); }
+.badge--low        { --badge-fg: var(--text-secondary); font-weight: 500; }
+.badge--negligible { --badge-fg: var(--text-secondary); font-weight: 500; }

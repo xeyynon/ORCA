@@ -38,7 +38,7 @@ export function FiltersCard({ prefs, onChange, summary, bandCounts, countsReady,
           <CheckboxRow
             key={b}
             label={ALTITUDE_BAND_LABEL[b]}
-            swatch={ALTITUDE_BAND_COLOR[b]}
+            swatch={prefs.colorBy === 'altitude' ? ALTITUDE_BAND_COLOR[b] : undefined}
             count={countsReady ? integer(bandCounts[b]) : <Skeleton width="4ch" />}
             checked={prefs.bands[b]}
             onChange={(v) => onChange({ bands: { ...prefs.bands, [b]: v } })}

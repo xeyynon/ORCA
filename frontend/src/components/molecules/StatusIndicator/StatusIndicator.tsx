@@ -1,14 +1,17 @@
-import { Dot } from '../../atoms/Dot/Dot'
+import { signalFor } from '@/lib/signal'
+import type { SignalKind } from '@/lib/signal'
+import { SignalMark } from '../../atoms/SignalMark/SignalMark'
 import type { BadgeTone } from '../../atoms/Badge/Badge'
 import './StatusIndicator.css'
 
-type Props = { tone: BadgeTone; label: string }
+type Props = { tone: BadgeTone; label: string; mark?: SignalKind | null }
 
-/** Dot + plain text. Used where a pill would be too loud (rules.md: status is a dot and a word). */
-export function StatusIndicator({ tone, label }: Props) {
+/** A state in plain words, with its shape only when something needs attention (lib/signal.ts). */
+export function StatusIndicator({ tone, label, mark }: Props) {
+  const kind = mark !== undefined ? mark : signalFor(tone)
   return (
     <span className="status-indicator">
-      <Dot tone={tone} />
+      {kind ? <SignalMark kind={kind} /> : null}
       <span>{label}</span>
     </span>
   )

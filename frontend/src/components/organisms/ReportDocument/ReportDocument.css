@@ -1,5 +1,5 @@
 /* The report is paper: white with dark ink in both themes (--paper-* tokens, contrast-checked), A4 proportions on
-   screen, and the same layout in print. Tables are hairline-ruled, figures tabular; risk is a dot and a word. */
+   screen, and the same layout in print. Tables are hairline-ruled, figures tabular; risk is a word, plus a shape for critical and high. */
 .report {
   width: 100%;
   max-width: 794px; /* A4 width at 96 dpi */
@@ -49,12 +49,11 @@
 .report__table--facts th[scope="row"] { width: 36%; color: var(--paper-ink-2); font-weight: 500; }
 .report__table--tiers th, .report__table--tiers td { text-align: center; }
 .report__risk { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; white-space: nowrap; }
-.report__dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-.report__dot--critical { background: var(--paper-risk-critical); }
-.report__dot--high { background: var(--paper-risk-high); }
-.report__dot--medium { background: var(--paper-risk-medium); }
-.report__dot--low { background: var(--paper-risk-low); }
-.report__dot--negligible { background: var(--paper-risk-negligible); }
+/* Critical and high carry a shape in their paper ink; medium is a plain word; low and negligible are quieter words. */
+.report__risk--critical .signal-mark { color: var(--paper-risk-critical); }
+.report__risk--high .signal-mark { color: var(--paper-risk-high); }
+.report__risk--low, .report__risk--negligible { color: var(--paper-ink-3); font-weight: 500; }
+@media (forced-colors: active) { .report__risk .signal-mark { color: CanvasText; } }
 .report__pc { white-space: nowrap; }
 .report__limits { margin: 0; padding-left: 18px; color: var(--paper-ink-2); }
 .report__limits li + li { margin-top: 3px; }
@@ -66,7 +65,7 @@
   .report { min-width: 640px; padding: 32px 28px; }
 }
 
-/* Print: the page is the paper. Colours print as on screen (the dots), no shadow, the browser's own margins. */
+/* Print: the page is the paper. Colours print as on screen (the risk marks), no shadow, the browser's own margins. */
 @media print {
   /* Every printed page carries the marking in its top margin (the @page rule), so the copy in the flow is dropped. */
   .report__marking { display: none; }

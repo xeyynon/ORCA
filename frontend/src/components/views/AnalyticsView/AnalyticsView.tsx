@@ -129,7 +129,9 @@ export function AnalyticsView({ catalog, totalCount, now }: Props) {
           <BarList
             ariaLabel="Objects by constellation name"
             // One neutral colour: the names label the categories, and the categorical hues already mean orbit regime elsewhere
-            // on this page (one colour, one meaning; audit 2026-11-15, Analytics).
+            // on this page (one colour, one meaning; audit 2026-11-15, Analytics). No colour key beside the names: the same
+            // square on every row reports nothing (playbook UI-152, owner's choice 2026-12-03: Caution and warning).
+            keys={false}
             items={model.groups.map((g) => ({ label: g.label === 'Other' ? 'Others' : g.label, value: g.count, color: g.label === 'Other' || g.label === UNNAMED ? 'var(--text-tertiary)' : 'var(--chart-1)', title: g.label === UNNAMED ? 'Objects named only by their international designator, such as 2021-050D' : undefined }))}
           />
         </ChartCard>

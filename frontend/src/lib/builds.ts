@@ -12,6 +12,18 @@ export interface BuildNote {
 
 export const BUILDS: readonly BuildNote[] = [
   {
+    build: 1012,
+    date: '2026-12-03',
+    title: 'Words first, shapes only for trouble',
+    changes: [
+      'The small coloured dots are gone. A normal state is now a plain word: online, fresh, Live, Medium, Low, Negligible.',
+      'When something needs attention it gets a shape beside its word: a red triangle when something is not working, an amber diamond for a caution, an amber clock for old orbit data, a turning ring while a search or check runs.',
+      'Risk tiers: Critical carries a filled triangle and High a filled diamond, so they still stand apart in a black-and-white printout of the report.',
+      'Globe keys match what is drawn: square keys for objects, a line for the orbit, a dashed line in the pair’s own risk colour for the closest approach.',
+      'Signing out after a session ends is no longer shown as a warning.',
+    ],
+  },
+  {
     build: 1011,
     date: '2026-12-01',
     title: 'Searches that finish on the hosted site',

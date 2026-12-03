@@ -17,7 +17,7 @@ function sentence(t: string): string {
 }
 
 /** The page's answer line, in words. Never claims more than the last check showed. */
-export function healthHeadline(status: ApiStatus, check: HealthCheck): { tone: 'ok' | 'warn' | 'bad'; title: string; detail: string } {
+export function healthHeadline(status: ApiStatus, check: HealthCheck): { tone: 'ok' | 'busy' | 'bad'; title: string; detail: string } {
   const every = `Checked every ${Math.round(check.intervalMs / 1000)} s from this browser.`
   if (status === 'online') {
     return { tone: 'ok', title: 'The API is online', detail: `${check.latencyMs !== null ? `It answered in ${check.latencyMs} ms. ` : ''}${every}` }
@@ -25,7 +25,7 @@ export function healthHeadline(status: ApiStatus, check: HealthCheck): { tone: '
   if (status === 'offline') {
     return { tone: 'bad', title: 'The API is not answering', detail: `${check.error ? `Last error: ${sentence(check.error)} ` : ''}${every} The last good response is shown below.` }
   }
-  return { tone: 'warn', title: 'Checking the API…', detail: every }
+  return { tone: 'busy', title: 'Checking the API…', detail: every }
 }
 
 /** The raw response, as the health page's JSON option shows and copies it. */

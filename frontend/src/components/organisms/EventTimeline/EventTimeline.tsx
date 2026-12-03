@@ -27,7 +27,7 @@ const heightFor = (w: number) => (w < 520 ? 190 : 160)
 const PAD = { l: 52, r: 14, t: 10, b: 30 }
 /** About one time label per 110 px, so labels never overlap on a phone; at most 5 gaps. */
 const xTickCount = (plotW: number) => Math.max(2, Math.min(5, Math.floor(plotW / 110)))
-/** Radius of the invisible circle that takes a tap or click around each dot: 24 px across, the target floor. */
+/** Radius of the invisible circle that takes a tap or click around each point: 24 px across, the target floor. */
 const HIT_R = 12
 
 /**
@@ -130,8 +130,8 @@ export function EventTimeline({ events, now, selectedKey = null, onSelect }: Pro
           <line className="timeline__now" x1={x(plot.nowMs)} x2={x(plot.nowMs)} y1={PAD.t} y2={H - PAD.b} />
           <text className="timeline__now-label" x={x(plot.nowMs) + 4} y={PAD.t + 10}>now</text>
         </g>
-        {/* The tap targets first, in a layer under every dot: a 24 px circle around each point catches a finger or a
-            near miss, while a visible dot always stays clickable even where targets overlap. */}
+        {/* The tap targets first, in a layer under every point: a 24 px circle around each point catches a finger or a
+            near miss, while a visible point always stays clickable even where targets overlap. */}
         {pickable ? (
           <g aria-hidden="true">
             {plot.pts.map(({ e, key, t, p }) => (
@@ -143,7 +143,7 @@ export function EventTimeline({ events, now, selectedKey = null, onSelect }: Pro
           const label = `${e.risk_level}: ${e.sat1_name} × ${e.sat2_name}`
           const tip = `${label}\nPc of ${pc(p)} · Miss distance of ${compact(e.min_distance_km)} km\nClosest approach at ${formatUtc(e.tca)}`
           const selected = key === selectedKey
-          const dot = <circle className={cx('timeline__dot', `timeline__dot--${riskTone(e.risk_level)}`, selected && 'timeline__dot--selected')} cx={x(t)} cy={y(p)} r={selected ? 5.2 : 3.6} />
+          const dot = <circle className={cx('timeline__event', `timeline__event--${riskTone(e.risk_level)}`, selected && 'timeline__event--selected')} cx={x(t)} cy={y(p)} r={selected ? 5.2 : 3.6} />
           if (!pickable) return <g key={key}>{dot}<title>{tip}</title></g>
           const pick = () => { setActiveKey(key); onSelect(e) }
           return (
