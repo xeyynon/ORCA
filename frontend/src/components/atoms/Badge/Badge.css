@@ -13,6 +13,7 @@
   white-space: nowrap;
 }
 .badge--neutral    { font-weight: 500; }
+.badge__mark-space { display: inline-block; flex: none; width: 12px; }
 .badge--accent     { --badge-fg: var(--accent-ink); }
 .badge--ok, .badge--busy { font-weight: 500; }
 .badge--warn       { --badge-fg: var(--warn-ink); }
