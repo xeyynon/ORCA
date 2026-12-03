@@ -10,13 +10,17 @@ ORCA ingests public satellite tracking data, propagates orbits, screens the cata
 
 | Home | Globe | Conjunctions |
 |---|---|---|
-| ![Home: the object count, the latest search's close pairs and its five worst approaches](docs/screenshots/home.png) | ![Globe: a critical conjunction with both orbits and the closest approach](docs/screenshots/globe.png) | ![Conjunctions: a live search, the table a page at a time, the pair's detail beside it](docs/screenshots/conjunctions.png) |
+| ![Home: the object count, the latest search's figures and its worst close approaches](docs/screenshots/home.png) | ![Globe: a high-risk conjunction over Scandinavia, both orbits and the ring at the closest approach, with the pair's card](docs/screenshots/globe.png) | ![Conjunctions: the search result, approaches by risk tier, what to know before using it, and when each approach happens](docs/screenshots/conjunctions.png) |
 
 | Overview | Analytics | API health |
 |---|---|---|
-| ![Overview: the catalogue table with one object open and where it sits among the catalogue](docs/screenshots/overview.png) | ![Analytics: regime share, constellations, data age and orbit distributions](docs/screenshots/analytics.png) | ![API health: whether the API answers, what it reports, and the raw JSON](docs/screenshots/api-health.png) |
+| ![Overview: the catalogue table with one object open and where it sits among the catalogue](docs/screenshots/overview.png) | ![Analytics: regime share, constellations, data age and orbit distributions](docs/screenshots/analytics.png) | ![API health: whether the API answers, what it reports, and the last catalog download](docs/screenshots/api-health.png) |
 
-Screenshots from 2026-11-15 (1440 px, dark theme, a live 1-day search over 15,977 objects).
+| Reports | Status page | Light theme |
+|---|---|---|
+| ![Reports: pick the sections, check the live preview, save it as a PDF](docs/screenshots/reports.png) | ![Status page: public, no sign-in; one sentence on whether ORCA is working, a ground track, then each part](docs/screenshots/status.png) | ![Home in the light theme, switched with the T key](docs/screenshots/home-light.png) |
+
+Screenshots from 2026-12-03 (build 1012, 1440 px, dark theme unless named, a 1-day search over 15,977 objects). Taken on a local copy whose orbit data is from 17 Nov 2026, so the pages show their old-data notices, and the status page and API health page show a failed CelesTrak download.
 
 ## What it does
 
