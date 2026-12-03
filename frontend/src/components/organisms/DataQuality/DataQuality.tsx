@@ -2,6 +2,7 @@ import type { FetchOutcome } from '@/api/types'
 import { days, integer } from '@/lib/format'
 import { fetchSummary, freshness } from '@/lib/homeBoard'
 import { formatUtc } from '@/lib/time'
+import { tleAgeTone } from '@/lib/tleAge'
 import { signalFor } from '@/lib/signal'
 import { SignalMark } from '../../atoms/SignalMark/SignalMark'
 import { Skeleton } from '../../atoms/Skeleton/Skeleton'
@@ -57,7 +58,12 @@ export function DataQuality({ medianAgeDays, newestAgeDays, measuredOver, stored
         {fresh ? <p className="home-panel__note data-quality__explain">{fresh.explain}{subset ? ` This is based on the ${integer(measuredOver)} objects that are loaded.` : ''}</p> : null}
         <div className="data-quality__row">
           <dt>Newest orbit data</dt>
-          <dd>{newestAgeDays !== null ? days(newestAgeDays) : catalogFailed ? '—' : <Skeleton width="6ch" />}</dd>
+          {/* The same rule as the TLE age chip on the Data page: clock from 7 days, triangle from 30, caution if dated ahead. */}
+          <dd>{newestAgeDays !== null ? <span className="data-quality__word">{(() => {
+            const t = tleAgeTone(newestAgeDays)
+            const k = newestAgeDays < 0 ? 'caution' : t === 'warn' ? 'ageing' : t === 'bad' ? 'warning' : null
+            return k ? <SignalMark kind={k} /> : null
+          })()} {days(newestAgeDays)}</span> : catalogFailed ? '—' : <Skeleton width="6ch" />}</dd>
         </div>
         <div className="data-quality__row">
           <dt>Source</dt>
